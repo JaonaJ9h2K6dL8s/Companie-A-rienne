@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compagnies Aériennes</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --bg-soft: #f3f4f6;
+      --panel: rgba(255,255,255,0.7);
+      --primary: #6b7280;
+      --primary-2: #9ca3af;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: rgba(0,0,0,0.1);
+      --success: #16a34a;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #ffffff, var(--bg-soft));
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: radial-gradient(1200px 400px at -200px -200px, rgba(107,114,128,.25), transparent 60%), var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      backdrop-filter: saturate(180%) blur(8px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .brand .logo {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary-2), var(--primary));
+      display: grid; place-items: center;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .nav a:hover { background: rgba(255,255,255,0.6); border-color: var(--border); }
+    .nav a.active { background: rgba(255,255,255,0.8); border-color: var(--primary); }
+    .nav .icon {
+      width: 20px; height: 20px;
+      display: inline-block;
+    }
+    .content {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,.6);
+      position: sticky; top: 0; backdrop-filter: blur(6px);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px;
+    }
+    .badge.ok { color: #22c55e; border-color: #22c55e33; background: rgba(255,255,255,0.6); }
+    .badge.err { color: var(--danger); border-color: #ef444433; background: rgba(255,255,255,0.6); }
+    .main {
+      padding: 18px;
+    }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .card {
+      background: rgba(255,255,255,.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      backdrop-filter: saturate(180%) blur(8px);
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); }
+    th { text-align: left; color: var(--muted); font-weight: 600; }
+    tr:hover td { background: rgba(255,255,255,.6); }
+    input, select, button {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--text);
+    }
+    label { display: block; margin-top: 8px; margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.8); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; cursor: pointer;
+    }
+    .btn.primary { border-color: var(--primary); }
+    .btn.danger { border-color: #ef4444; }
+    .list { padding-left: 18px; }
+    .list li { margin: 6px 0; color: var(--text); }
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .section.active { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">CA</div>
+        <div>Compagnies Aériennes</div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#" data-target="section-fonctionnalites" class="active"><span class="icon">🏁</span><span>Fonctionnalités</span></a>
+        <a href="#" data-target="section-compagnies"><span class="icon">✈️</span><span>Compagnies</span></a>
+      </nav>
+    </aside>
+    <div class="content">
+      <div class="topbar">
+        <div>Tableau de bord</div>
+        <div id="status" class="badge">Chargement…</div>
+      </div>
+      <main class="main">
+        <section id="section-fonctionnalites" class="section active">
+          <div class="card">
+            <h2>Fonctionnalités</h2>
+            <ul id="fonctionnalites" class="list"></ul>
+          </div>
+          <div class="card">
+            <h2>À propos</h2>
+            <div class="list">
+              <li>CRUD complet des compagnies</li>
+              <li>API REST Spring Boot</li>
+              <li>Design moderne avec sidebar</li>
+            </div>
+          </div>
+        </section>
+        <section id="section-compagnies" class="section">
+          <div class="card">
+            <h2>Compagnies</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Nom</th><th>Code</th><th>Pays</th><th>Actif</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="compagnies-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Ajouter / Modifier</h2>
+            <form id="form">
+              <input type="hidden" id="id">
+              <label>Nom</label>
+              <input id="nom" placeholder="Nom" required>
+              <label>Code</label>
+              <input id="code" placeholder="Code" required>
+              <label>Pays</label>
+              <input id="pays" placeholder="Pays" required>
+              <label>Actif</label>
+              <select id="actif">
+                <option value="true">true</option>
+                <option value="false">false</option>
+              </select>
+              <div class="actions" style="margin-top:10px">
+                <button type="submit" class="btn primary">Enregistrer</button>
+                <button type="button" id="reset" class="btn">Réinitialiser</button>
+              </div>
+              <div id="form-message" style="margin-top:8px;font-size:12px;"></div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const api = '/api/compagnies';
+    const fmt = (v) => v == null ? '' : v;
+    const status = document.getElementById('status');
+    const listEl = document.getElementById('compagnies-body');
+    const funcsEl = document.getElementById('fonctionnalites');
+    const form = document.getElementById('form');
+    const resetBtn = document.getElementById('reset');
+    const idEl = document.getElementById('id');
+    const nomEl = document.getElementById('nom');
+    const codeEl = document.getElementById('code');
+    const paysEl = document.getElementById('pays');
+    const actifEl = document.getElementById('actif');
+    const formMsg = document.getElementById('form-message');
+
+    async function fetchFonctionnalites() {
+      const r = await fetch(api + '/fonctionnalites');
+      const data = await r.json();
+      funcsEl.innerHTML = '';
+      data.forEach(x => {
+        const li = document.createElement('li');
+        li.textContent = x;
+        funcsEl.appendChild(li);
+      });
+    }
+
+    function renderList(items) {
+      listEl.innerHTML = '';
+      items.forEach(x => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${fmt(x.id)}</td>
+          <td>${fmt(x.nom)}</td>
+          <td>${fmt(x.code)}</td>
+          <td>${fmt(x.pays)}</td>
+          <td>${x.actif ? 'oui' : 'non'}</td>
+          <td class="actions">
+            <button data-id="${x.id}" class="edit">Modifier</button>
+            <button data-id="${x.id}" class="del">Supprimer</button>
+          </td>
+        `;
+        listEl.appendChild(tr);
+      });
+      Array.from(document.getElementsByClassName('edit')).forEach(b => {
+        b.onclick = () => editItem(b.getAttribute('data-id'));
+      });
+      Array.from(document.getElementsByClassName('del')).forEach(b => {
+        b.onclick = () => deleteItem(b.getAttribute('data-id'));
+      });
+    }
+
+    async function load() {
+      try {
+        status.textContent = 'Chargement…';
+        status.className = 'badge';
+        await fetchFonctionnalites();
+        const r = await fetch(api);
+        const data = await r.json();
+        renderList(data);
+        status.textContent = 'OK';
+        status.className = 'badge ok';
+      } catch (e) {
+        status.textContent = 'Erreur';
+        status.className = 'badge err';
+      }
+    }
+
+    function resetForm() {
+      idEl.value = '';
+      nomEl.value = '';
+      codeEl.value = '';
+      paysEl.value = '';
+      actifEl.value = 'true';
+    }
+
+    async function editItem(id) {
+      const r = await fetch(api + '/' + id);
+      const x = await r.json();
+      idEl.value = x.id;
+      nomEl.value = x.nom;
+      codeEl.value = x.code;
+      paysEl.value = x.pays;
+      actifEl.value = String(x.actif);
+    }
+
+    async function deleteItem(id) {
+      await fetch(api + '/' + id, { method: 'DELETE' });
+      await load();
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      formMsg.textContent = '';
+      formMsg.style.color = '';
+      const payload = {
+        nom: nomEl.value.trim(),
+        code: codeEl.value.trim(),
+        pays: paysEl.value.trim(),
+        actif: actifEl.value === 'true'
+      };
+      if (!payload.nom || !payload.code || !payload.pays) {
+        formMsg.textContent = 'Veuillez remplir Nom, Code et Pays.';
+        formMsg.style.color = '#ef4444';
+        return;
+      }
+      if (payload.code.length > 10) {
+        formMsg.textContent = 'Code doit contenir au plus 10 caractères.';
+        formMsg.style.color = '#ef4444';
+        return;
+      }
+      if (payload.pays.length > 100) {
+        formMsg.textContent = 'Pays doit contenir au plus 100 caractères.';
+        formMsg.style.color = '#ef4444';
+        return;
+      }
+      formMsg.textContent = 'Enregistrement en cours…';
+      formMsg.style.color = '#6b7280';
+      const id = idEl.value;
+      let resp;
+      if (id) {
+        resp = await fetch(api + '/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      } else {
+        resp = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      }
+      if (!resp.ok) {
+        const txt = await resp.text();
+        formMsg.textContent = 'Erreur: ' + (txt || ('HTTP ' + resp.status));
+        formMsg.style.color = '#ef4444';
+        return;
+      }
+      resetForm();
+      formMsg.textContent = 'Enregistré.';
+      formMsg.style.color = '#16a34a';
+      await load();
+    };
+
+    resetBtn.onclick = () => resetForm();
+
+    document.getElementById('nav').addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (!a) return;
+      e.preventDefault();
+      Array.from(document.querySelectorAll('.nav a')).forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      const tgt = a.getAttribute('data-target');
+      Array.from(document.querySelectorAll('.section')).forEach(x => x.classList.remove('active'));
+      document.getElementById(tgt).classList.add('active');
+    });
+
+    load();
+  </script>
+</body>
+</html>
